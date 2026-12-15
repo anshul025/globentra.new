@@ -1,0 +1,6 @@
+{
+  "name": "GLOBENTRA — Global Trade Network",
+  "description": "Multi-sector B2B business facilitation, buyer-seller networking, trade, procurement, and project integration platform connecting India and global markets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

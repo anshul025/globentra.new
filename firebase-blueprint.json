@@ -1,0 +1,630 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Application",
+      "description": "B2B buyer requirement, seller/supplier registration, or sector-specific application submitted to Globentra.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "pattern": "^GLB-REQ-[0-9]{6}-[A-Z0-9]{4}$",
+          "minLength": 16,
+          "maxLength": 32,
+          "description": "Unique generated application reference ID."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "businessEmail": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "businessType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "applicantType": {
+          "type": "string",
+          "enum": [
+            "Buyer",
+            "Seller",
+            "Manufacturer",
+            "Supplier",
+            "Trader",
+            "Service Provider",
+            "Project Owner",
+            "Investor",
+            "Business Partner",
+            "Other"
+          ]
+        },
+        "sectorSlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sectorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "requiredService": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "requirementDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "expectedQuantity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "budgetRange": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "preferredLocation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "timeline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "sectorSpecificDetails": {
+          "type": "object",
+          "description": "Key-value pairs capturing dynamic sector-specific requirements."
+        },
+        "attachmentName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "attachmentUrlOrNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Under Review",
+            "Contacted",
+            "Matching in Progress",
+            "Connected",
+            "Closed"
+          ]
+        },
+        "internalNotes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "fullName",
+        "companyName",
+        "businessEmail",
+        "countryCode",
+        "mobileNumber",
+        "country",
+        "state",
+        "city",
+        "businessType",
+        "applicantType",
+        "sectorSlug",
+        "sectorName",
+        "requiredService",
+        "requirementDescription",
+        "expectedQuantity",
+        "preferredLocation",
+        "timeline",
+        "sectorSpecificDetails",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MembershipEnquiry": {
+      "title": "MembershipEnquiry",
+      "description": "Trade Partner Membership interest submission.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "pattern": "^GLB-MBR-[0-9]{6}-[A-Z0-9]{4}$",
+          "minLength": 16,
+          "maxLength": 32
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "businessEmail": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "businessType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "primarySectors": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "membershipNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "feeQuoted": {
+          "type": "number"
+        },
+        "validityYears": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending Review",
+            "Details Sent",
+            "Payment Verification",
+            "Active Partner",
+            "Closed"
+          ]
+        },
+        "internalNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "fullName",
+        "companyName",
+        "businessEmail",
+        "countryCode",
+        "mobileNumber",
+        "country",
+        "city",
+        "businessType",
+        "primarySectors",
+        "membershipNotes",
+        "feeQuoted",
+        "validityYears",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "General contact enquiry submitted via the Contact Us page.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "pattern": "^GLB-MSG-[0-9]{6}-[A-Z0-9]{4}$",
+          "minLength": 16,
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "businessSector": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Reviewed", "Responded", "Closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "name",
+        "company",
+        "email",
+        "phone",
+        "businessSector",
+        "subject",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "MetalRate": {
+      "title": "MetalRate",
+      "description": "Administrator-managed metal market rate entry for Copper, Aluminium, Iron, and Brass.",
+      "type": "object",
+      "properties": {
+        "metalName": {
+          "type": "string",
+          "enum": ["Copper", "Aluminium", "Iron", "Brass"]
+        },
+        "gradeOrBenchmark": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "latestPrice": {
+          "type": "number"
+        },
+        "isAvailable": {
+          "type": "boolean"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "movement": {
+          "type": "string",
+          "enum": ["Up", "Down", "Unchanged", "Unavailable"]
+        },
+        "movementDelta": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "marketInsights": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "memberOnlyNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "metalName",
+        "gradeOrBenchmark",
+        "latestPrice",
+        "isAvailable",
+        "unit",
+        "movement",
+        "movementDelta",
+        "sourceLabel",
+        "marketInsights",
+        "memberOnlyNote",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ProjectOpportunity": {
+      "title": "ProjectOpportunity",
+      "description": "Verified or illustrative business & project opportunity managed by administrators.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "projectStatus": {
+          "type": "string",
+          "enum": [
+            "Illustrative Example",
+            "Open for Enquiries",
+            "Verification in Progress",
+            "Partner Matching",
+            "Closed"
+          ]
+        },
+        "isIllustrative": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "estimatedScale": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "shortDescription",
+        "location",
+        "projectStatus",
+        "isIllustrative",
+        "isPublished",
+        "estimatedScale",
+        "updatedAt"
+      ]
+    },
+    "SectorConfig": {
+      "title": "SectorConfig",
+      "description": "Administrator-editable overrides for business sectors.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "name", "summary", "isActive", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Configurable corporate contact channels, WhatsApp number, and payment instructions.",
+      "type": "object",
+      "properties": {
+        "officialEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contactNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "officeAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "socialLinkedIn": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "socialTwitter": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "paymentChannelInfo": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "officialEmail",
+        "contactNumber",
+        "whatsappNumber",
+        "officeAddress",
+        "socialLinkedIn",
+        "socialTwitter",
+        "paymentChannelInfo",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Globentra administrator role record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "displayName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Submitted buyer, seller, supplier, and sector-specific applications."
+    },
+    "/membershipEnquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/MembershipEnquiry" },
+      "description": "Trade Partner Membership registration enquiries."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact Us form messages."
+    },
+    "/metalRates/{metalId}": {
+      "schema": { "$ref": "#/entities/MetalRate" },
+      "description": "Admin-managed daily metal market rates."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectOpportunity" },
+      "description": "Admin-managed business and project opportunities."
+    },
+    "/sectors/{sectorId}": {
+      "schema": { "$ref": "#/entities/SectorConfig" },
+      "description": "Admin-managed sector status and summary overrides."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly configurable corporate contact and payment channel settings."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator RBAC records."
+    }
+  }
+}

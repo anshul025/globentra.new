@@ -1,0 +1,373 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // ── Primitive Helpers ─────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'warrioranshul007@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ── Entity Validation Blueprints ──────────────────────────────────
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+        'referenceId', 'fullName', 'companyName', 'businessEmail',
+        'countryCode', 'mobileNumber', 'country', 'state', 'city',
+        'businessType', 'applicantType', 'sectorSlug', 'sectorName',
+        'requiredService', 'requirementDescription', 'expectedQuantity',
+        'preferredLocation', 'timeline', 'sectorSpecificDetails',
+        'status', 'internalNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'referenceId', 'fullName', 'companyName', 'businessEmail',
+        'countryCode', 'mobileNumber', 'country', 'state', 'city',
+        'website', 'businessType', 'applicantType', 'sectorSlug', 'sectorName',
+        'requiredService', 'requirementDescription', 'expectedQuantity',
+        'budgetRange', 'preferredLocation', 'timeline', 'sectorSpecificDetails',
+        'attachmentName', 'attachmentUrlOrNote',
+        'status', 'internalNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.referenceId, 16, 32) &&
+      data.referenceId.matches('^GLB-REQ-[0-9]{6}-[A-Z0-9]{4}$') &&
+      isBoundedString(data.fullName, 2, 120) &&
+      isBoundedString(data.companyName, 2, 160) &&
+      isValidEmail(data.businessEmail) &&
+      isBoundedString(data.countryCode, 1, 10) &&
+      isBoundedString(data.mobileNumber, 6, 24) &&
+      isBoundedString(data.country, 2, 80) &&
+      isBoundedString(data.state, 2, 80) &&
+      isBoundedString(data.city, 2, 80) &&
+      (!('website' in data) || isBoundedString(data.website, 0, 250)) &&
+      isBoundedString(data.businessType, 2, 100) &&
+      data.applicantType in [
+        'Buyer', 'Seller', 'Manufacturer', 'Supplier', 'Trader',
+        'Service Provider', 'Project Owner', 'Investor', 'Business Partner', 'Other'
+      ] &&
+      isBoundedString(data.sectorSlug, 2, 80) &&
+      isBoundedString(data.sectorName, 2, 120) &&
+      isBoundedString(data.requiredService, 2, 160) &&
+      isBoundedString(data.requirementDescription, 10, 4000) &&
+      isBoundedString(data.expectedQuantity, 1, 160) &&
+      (!('budgetRange' in data) || isBoundedString(data.budgetRange, 0, 120)) &&
+      isBoundedString(data.preferredLocation, 2, 160) &&
+      isBoundedString(data.timeline, 2, 100) &&
+      data.sectorSpecificDetails is map &&
+      data.sectorSpecificDetails.keys().size() <= 15 &&
+      (!('attachmentName' in data) || isBoundedString(data.attachmentName, 0, 200)) &&
+      (!('attachmentUrlOrNote' in data) || isBoundedString(data.attachmentUrlOrNote, 0, 500)) &&
+      data.status in ['New', 'Under Review', 'Contacted', 'Matching in Progress', 'Connected', 'Closed'] &&
+      isBoundedString(data.internalNotes, 0, 4000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMembershipEnquiry(data) {
+      return data.keys().hasAll([
+        'referenceId', 'fullName', 'companyName', 'businessEmail',
+        'countryCode', 'mobileNumber', 'country', 'city',
+        'businessType', 'primarySectors', 'membershipNotes',
+        'feeQuoted', 'validityYears', 'status', 'internalNotes',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'referenceId', 'fullName', 'companyName', 'businessEmail',
+        'countryCode', 'mobileNumber', 'country', 'city',
+        'businessType', 'primarySectors', 'membershipNotes',
+        'feeQuoted', 'validityYears', 'status', 'internalNotes',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.referenceId, 16, 32) &&
+      data.referenceId.matches('^GLB-MBR-[0-9]{6}-[A-Z0-9]{4}$') &&
+      isBoundedString(data.fullName, 2, 120) &&
+      isBoundedString(data.companyName, 2, 160) &&
+      isValidEmail(data.businessEmail) &&
+      isBoundedString(data.countryCode, 1, 10) &&
+      isBoundedString(data.mobileNumber, 6, 24) &&
+      isBoundedString(data.country, 2, 80) &&
+      isBoundedString(data.city, 2, 80) &&
+      isBoundedString(data.businessType, 2, 100) &&
+      isBoundedString(data.primarySectors, 2, 400) &&
+      isBoundedString(data.membershipNotes, 0, 2000) &&
+      data.feeQuoted is number &&
+      data.validityYears is number &&
+      data.status in ['Pending Review', 'Details Sent', 'Payment Verification', 'Active Partner', 'Closed'] &&
+      isBoundedString(data.internalNotes, 0, 2000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+        'referenceId', 'name', 'company', 'email', 'phone',
+        'businessSector', 'subject', 'message', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'referenceId', 'name', 'company', 'email', 'phone',
+        'businessSector', 'subject', 'message', 'status', 'createdAt'
+      ]) &&
+      isBoundedString(data.referenceId, 16, 32) &&
+      data.referenceId.matches('^GLB-MSG-[0-9]{6}-[A-Z0-9]{4}$') &&
+      isBoundedString(data.name, 2, 120) &&
+      isBoundedString(data.company, 0, 160) &&
+      isValidEmail(data.email) &&
+      isBoundedString(data.phone, 6, 30) &&
+      isBoundedString(data.businessSector, 2, 120) &&
+      isBoundedString(data.subject, 3, 200) &&
+      isBoundedString(data.message, 10, 4000) &&
+      data.status in ['New', 'Reviewed', 'Responded', 'Closed'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidMetalRate(data) {
+      return data.keys().hasAll([
+        'metalName', 'gradeOrBenchmark', 'latestPrice', 'isAvailable',
+        'unit', 'movement', 'movementDelta', 'sourceLabel',
+        'marketInsights', 'memberOnlyNote', 'updatedAt', 'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'metalName', 'gradeOrBenchmark', 'latestPrice', 'isAvailable',
+        'unit', 'movement', 'movementDelta', 'sourceLabel',
+        'marketInsights', 'memberOnlyNote', 'updatedAt', 'updatedBy'
+      ]) &&
+      data.metalName in ['Copper', 'Aluminium', 'Iron', 'Brass'] &&
+      isBoundedString(data.gradeOrBenchmark, 2, 120) &&
+      data.latestPrice is number &&
+      data.latestPrice >= 0 &&
+      data.isAvailable is bool &&
+      isBoundedString(data.unit, 1, 40) &&
+      data.movement in ['Up', 'Down', 'Unchanged', 'Unavailable'] &&
+      isBoundedString(data.movementDelta, 0, 40) &&
+      isBoundedString(data.sourceLabel, 2, 120) &&
+      isBoundedString(data.marketInsights, 0, 1200) &&
+      isBoundedString(data.memberOnlyNote, 0, 600) &&
+      data.updatedAt is timestamp &&
+      isBoundedString(data.updatedBy, 2, 120);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'shortDescription', 'location',
+        'projectStatus', 'isIllustrative', 'isPublished',
+        'estimatedScale', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'shortDescription', 'location',
+        'projectStatus', 'isIllustrative', 'isPublished',
+        'estimatedScale', 'updatedAt'
+      ]) &&
+      isBoundedString(data.title, 3, 160) &&
+      isBoundedString(data.category, 2, 120) &&
+      isBoundedString(data.shortDescription, 10, 1200) &&
+      isBoundedString(data.location, 0, 120) &&
+      data.projectStatus in [
+        'Illustrative Example', 'Open for Enquiries',
+        'Verification in Progress', 'Partner Matching', 'Closed'
+      ] &&
+      data.isIllustrative is bool &&
+      data.isPublished is bool &&
+      isBoundedString(data.estimatedScale, 0, 120) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSectorConfig(data) {
+      return data.keys().hasAll(['slug', 'name', 'summary', 'isActive', 'updatedAt']) &&
+      data.keys().hasOnly(['slug', 'name', 'summary', 'isActive', 'updatedAt']) &&
+      isBoundedString(data.slug, 2, 80) &&
+      isBoundedString(data.name, 2, 120) &&
+      isBoundedString(data.summary, 10, 1000) &&
+      data.isActive is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'officialEmail', 'contactNumber', 'whatsappNumber',
+        'officeAddress', 'socialLinkedIn', 'socialTwitter',
+        'paymentChannelInfo', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'officialEmail', 'contactNumber', 'whatsappNumber',
+        'officeAddress', 'socialLinkedIn', 'socialTwitter',
+        'paymentChannelInfo', 'updatedAt'
+      ]) &&
+      isBoundedString(data.officialEmail, 0, 160) &&
+      isBoundedString(data.contactNumber, 0, 40) &&
+      isBoundedString(data.whatsappNumber, 0, 30) &&
+      isBoundedString(data.officeAddress, 0, 300) &&
+      isBoundedString(data.socialLinkedIn, 0, 250) &&
+      isBoundedString(data.socialTwitter, 0, 250) &&
+      isBoundedString(data.paymentChannelInfo, 0, 600) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'displayName', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'displayName', 'createdAt']) &&
+      isValidEmail(data.email) &&
+      data.role in ['super_admin', 'admin'] &&
+      isBoundedString(data.displayName, 2, 120) &&
+      data.createdAt is timestamp;
+    }
+
+    // ── Collection Rules ──────────────────────────────────────────────
+    match /applications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().status == 'New'
+        && incoming().internalNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    match /membershipEnquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidMembershipEnquiry(incoming())
+        && incoming().feeQuoted == 15000
+        && incoming().validityYears == 3
+        && incoming().status == 'Pending Review'
+        && incoming().internalNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidMembershipEnquiry(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /metalRates/{metalId} {
+      allow get: if isValidId(metalId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(metalId)
+        && isValidMetalRate(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(metalId)
+        && isValidMetalRate(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(metalId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /sectors/{sectorId} {
+      allow get: if isValidId(sectorId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(sectorId)
+        && isValidSectorConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(sectorId)
+        && isValidSectorConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(sectorId);
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && ((isSignedIn() && request.auth.uid == uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}
